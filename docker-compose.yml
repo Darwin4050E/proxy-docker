@@ -1,0 +1,38 @@
+services:
+  proxy:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./proxy/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - blog
+      - api
+      - tienda
+    networks:
+      - red_web
+
+  blog:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./sitios/blog:/usr/share/nginx/html:ro
+    networks:
+      - red_web
+
+  api:
+    image: traefik/whoami
+    networks:
+      - red_web
+  
+  tienda:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./sitios/tienda:/usr/share/nginx/html:ro
+    networks:
+      - red_web
+
+networks:
+  red_web:
+    name: red_web
